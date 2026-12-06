@@ -192,6 +192,22 @@ button.btn.danger { background: transparent; color: var(--danger); border: 1px s
 .discover-user-copy strong, .discover-user-copy small, .discover-user-copy > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .discover-user-copy small { color: var(--muted); }
 .discover-user-copy > span { margin-top: 5px; color: var(--muted); font-size: 12px; }
+.directory-card { position: relative; }
+.directory-card-link { color: var(--text); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.directory-card-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.directory-card-link:focus-visible { outline: none; }
+.directory-card:focus-within { border-color: var(--accent); }
+.directory-native { color: var(--muted); font-size: 13px; }
+.directory-line { color: var(--text) !important; font-size: 13px !important; }
+.directory-line.muted { color: var(--muted) !important; font-size: 12px !important; }
+.directory-orcid { position: relative; z-index: 1; align-self: flex-start; margin-top: 6px; color: var(--accent); font-size: 12px; }
+.directory-progress { color: var(--muted); font-size: 13px; }
+.directory-skeleton:hover { border-color: var(--border); transform: none; }
+.directory-skeleton .discover-avatar { background: var(--panel-2); }
+.directory-skeleton .skeleton-line { display: block; width: 70%; height: 12px; margin-top: 8px; border-radius: 6px; background: var(--panel-2); animation: directory-pulse 1.2s ease-in-out infinite; }
+.directory-skeleton .skeleton-line.short { width: 45%; }
+@keyframes directory-pulse { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .directory-skeleton .skeleton-line { animation: none; } }
 .web-links { display: grid; gap: 10px; margin-bottom: 10px; }
 .web-link-row { display: grid; grid-template-columns: minmax(130px, .55fr) minmax(240px, 1.45fr) auto; gap: 10px; align-items: end; }
 .web-link-remove { margin-bottom: 1px; }
