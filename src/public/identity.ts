@@ -55,13 +55,13 @@ export async function resolveHandleToDid(
   return data.did;
 }
 
-interface DidDocument {
+export interface DidDocument {
   alsoKnownAs?: string[];
   service?: { id: string; type: string; serviceEndpoint: string }[];
 }
 
 // Fetch the DID document: PLC directory for did:plc, .well-known for did:web.
-async function fetchDidDocument(did: string): Promise<DidDocument> {
+export async function fetchDidDocument(did: string): Promise<DidDocument> {
   let url: string;
   if (did.startsWith("did:plc:")) {
     url = `${PLC_DIRECTORY}/${encodeURIComponent(did)}`;
@@ -101,7 +101,19 @@ export async function resolveDidToHandle(
   did: string,
   resolver = DEFAULT_HANDLE_RESOLVER,
 ): Promise<string> {
-  const doc = await fetchDidDocument(did);
+  const handle = await verifiedHandleFromDidDocument(did, await fetchDidDocument(did), resolver);
+  if (handle) return handle;
+  throw new IdentityError(`No verified handle in DID document: ${did}`, "handle");
+}
+
+// Same check as resolveDidToHandle, for callers that already hold the DID
+// document (e.g. the directory, which also needs the PDS from it). Returns
+// null instead of throwing when no alias verifies.
+export async function verifiedHandleFromDidDocument(
+  did: string,
+  doc: DidDocument,
+  resolver = DEFAULT_HANDLE_RESOLVER,
+): Promise<string | null> {
   for (const alias of doc.alsoKnownAs ?? []) {
     if (!alias.startsWith("at://")) continue;
     const handle = normalizeHandle(alias.slice("at://".length).split("/")[0]);
@@ -112,7 +124,7 @@ export async function resolveDidToHandle(
       // Try another alias if the DID document contains one.
     }
   }
-  throw new IdentityError(`No verified handle in DID document: ${did}`, "handle");
+  return null;
 }
 
 // Full resolution: handle/DID -> { did, pds }.
